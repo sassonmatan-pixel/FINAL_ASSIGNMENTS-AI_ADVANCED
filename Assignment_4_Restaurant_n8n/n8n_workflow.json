@@ -1,0 +1,130 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "restaurant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "977941eb-e11f-4b73-898b-0ac74b22ef1c",
+      "name": "Webhook",
+      "webhookId": "bfa9e1c6-b215-49cf-911e-9d0ee75f3481"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ebab2094-e5ae-44a2-a87a-2c80bd906e94",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "reservation",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d7925ada-aeed-4958-afb2-2e6e84aa2d41",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=New reservation #{{ $json.body.id }}: {{ $json.body.customer_name }}, party of {{ $json.body.party_size }}, {{ $json.body.date }} at {{ $json.body.time }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "c8c8735a-4f43-459f-9bc8-cc94ba56a6df",
+      "name": "הודעת הזמנה"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Reservation #{{ $json.body.id }} has been cancelled",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "2799e961-c88f-46e9-bf94-052e77a5d2a2",
+      "name": "הודעת ביטול"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "הודעת הזמנה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "הודעת ביטול",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f92855c4-a075-4ad2-ba30-d5d4d3e9c782",
+  "meta": {
+    "instanceId": "c9cf5632915549d487eba8065d528145a471abd92c097d695e361c82ed183404"
+  },
+  "nodeGroups": [],
+  "id": "rbNomRvBPBv9QucB",
+  "tags": []
+}
